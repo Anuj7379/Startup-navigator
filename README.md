@@ -1,19 +1,12 @@
-```text
-Admin: admin@startupnavigator.com / AdminPass123
-User: founder@example.com / FounderPass123
-```
-
-
 # Startup Navigator
 
 Startup Navigator is a MERN web application for startup founders. It helps users explore startup topics, read curated articles, save useful resources, ask an AI assistant startup questions, contact admins, and manage their profile. Admins get a professional dashboard with usage statistics, users, contact messages, and a separate content admin area for articles, resources, and categories.
 
-## Live Stack
+## Tech Stack
 
 - Frontend: React 18, Vite, React Router, Tailwind CSS, TanStack React Query, Axios, React Hook Form, Zod, Lucide React
 - Backend: Node.js, Express, MongoDB Atlas, Mongoose, JWT, bcrypt, Helmet, Morgan, Express Validator, Express Rate Limit
 - AI: Google Gemini API with internal MongoDB knowledge-base retrieval
-- Email: Nodemailer SMTP for account verification OTP and user password reset
 - Deployment: Frontend on Vercel or Netlify, backend on Render, database on MongoDB Atlas
 
 ## Architecture
@@ -34,19 +27,18 @@ server/
     middleware/   Auth, role checks, validation, upload/error handling
     models/       Mongoose schemas
     routes/       REST API routes
-    services/     Gemini AI service and SMTP email service
+    services/     Gemini AI service
     seed/         Seed script for demo admin/user/content data
 ```
 
 ### Backend Flow
 
-- Express exposes `/api/*` REST endpoints.
+- Express exposes REST endpoints under `/api`.
 - MongoDB stores users, articles, resources, categories, bookmarks, search history, AI history, and contact messages.
-- JWT authentication protects user/admin routes.
-- Role middleware separates `user` and `admin` actions.
-- New user registration requires email OTP verification before login.
-- Forgot password is available only for verified `user` accounts, not admins.
-- Admin analytics aggregate users, searches, AI usage, contacts, and content counts.
+- JWT authentication protects private routes.
+- Role middleware separates normal user actions from admin actions.
+- Register and login use a normal email/password flow.
+- Admin dashboard APIs aggregate users, searches, AI usage, contacts, and content counts.
 
 ### Frontend Flow
 
@@ -105,14 +97,12 @@ How can I improve my pitch deck before fundraising?
 
 ### AI-Assisted Development
 
-Codex/OpenAI was used during development to help implement features, refactor UI flows, debug deployment configuration, and document the project. The production AI feature inside the app uses Google Gemini.
+Codex/OpenAI was used during development to help implement features, improve UI flows, debug deployment configuration, and document the project. The production AI feature inside the app uses Google Gemini.
 
 ## Main Features
 
-- User registration with email OTP confirmation
-- Login/logout with JWT
-- User-only forgot password and reset password flow
-- Admin account protected from public password reset
+- Normal user registration and login with JWT
+- Role-based user/admin access
 - Topic/article browsing
 - Resource browsing and bookmarking
 - AI startup assistant with internal knowledge retrieval
@@ -184,12 +174,6 @@ JWT_EXPIRES_IN=7d
 CLIENT_URL=http://localhost:5173
 GEMINI_API_KEY=your-google-gemini-api-key
 GEMINI_MODEL=gemini-2.5-flash
-SMTP_HOST=smtp.example.com
-SMTP_PORT=587
-SMTP_SECURE=false
-SMTP_USER=your-smtp-username
-SMTP_PASS=your-smtp-password
-EMAIL_FROM=Startup Navigator <no-reply@startupnavigator.com>
 RATE_LIMIT_WINDOW_MS=900000
 RATE_LIMIT_MAX=200
 ```
@@ -200,18 +184,14 @@ RATE_LIMIT_MAX=200
 VITE_API_URL=http://localhost:5000/api
 ```
 
-In development, if SMTP is missing or invalid, OTP/reset emails use a development fallback and return the code/link for testing. In production, real SMTP credentials are required.
+If `GEMINI_API_KEY` is missing, the AI endpoint still returns a structured local RAG fallback using retrieved internal articles.
 
 ## API Summary
 
 Auth:
 
 - `POST /api/auth/register`
-- `POST /api/auth/verify-email`
-- `POST /api/auth/resend-verification`
 - `POST /api/auth/login`
-- `POST /api/auth/forgot-password`
-- `PATCH /api/auth/reset-password/:token`
 - `GET /api/auth/me`
 - `PATCH /api/auth/profile`
 
@@ -289,12 +269,6 @@ JWT_EXPIRES_IN=7d
 CLIENT_URL=https://your-frontend-domain
 GEMINI_API_KEY=your_gemini_api_key
 GEMINI_MODEL=gemini-2.5-flash
-SMTP_HOST=your_smtp_host
-SMTP_PORT=587
-SMTP_SECURE=false
-SMTP_USER=your_smtp_user
-SMTP_PASS=your_smtp_password
-EMAIL_FROM=Startup Navigator <your_email@example.com>
 RATE_LIMIT_WINDOW_MS=900000
 RATE_LIMIT_MAX=200
 ```
@@ -377,10 +351,7 @@ npm run seed --prefix server
 
 - Never commit `.env` files.
 - Keep `GEMINI_API_KEY` server-side only.
-- Keep SMTP credentials server-side only.
 - Rotate `JWT_SECRET` before production.
 - Make sure frontend `VITE_API_URL` ends with `/api`.
 - Make sure backend `CLIENT_URL` exactly matches the deployed frontend origin.
-- If using Gmail SMTP, use an App Password, not the normal Gmail password.
 - If MongoDB Atlas SRV DNS fails locally, set `DNS_SERVERS=8.8.8.8,1.1.1.1` or use a non-SRV MongoDB URI.
-

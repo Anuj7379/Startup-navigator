@@ -8,7 +8,7 @@ import { AISearch } from "./pages/AISearch";
 import { Resources } from "./pages/Resources";
 import { Dashboard } from "./pages/Dashboard";
 import { Profile } from "./pages/Profile";
-import { Login, Register, ForgotPassword, ResetPassword, VerifyEmail } from "./pages/Auth";
+import { Login, Register } from "./pages/Auth";
 import { AdminDashboard } from "./pages/AdminDashboard";
 import { About } from "./pages/About";
 import { Contact } from "./pages/Contact";
@@ -29,9 +29,6 @@ export default function App() {
           <Route path="admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
           <Route path="login" element={<Login />} />
           <Route path="register" element={<Register />} />
-          <Route path="verify-email" element={<VerifyEmail />} />
-          <Route path="forgot-password" element={<ForgotPassword />} />
-          <Route path="reset-password/:token" element={<ResetPassword />} />
           <Route path="about" element={<About />} />
           <Route path="contact" element={<UserRoute><Contact /></UserRoute>} />
           <Route path="*" element={<NotFound />} />
