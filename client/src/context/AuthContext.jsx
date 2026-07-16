@@ -27,9 +27,12 @@ export const AuthProvider = ({ children }) => {
 
   const register = async (payload) => {
     const data = await authApi.register(payload);
-    localStorage.setItem("sn_token", data.token);
-    setUser(data.user);
-    toast.success("Account created");
+    if (data.token) {
+      localStorage.setItem("sn_token", data.token);
+      setUser(data.user);
+    }
+    toast.success(data.message || "Account created");
+    return data;
   };
 
   const logout = () => {

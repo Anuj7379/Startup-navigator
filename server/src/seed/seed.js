@@ -29,6 +29,7 @@ const seed = async () => {
     email: "admin@startupnavigator.com",
     password: "AdminPass123",
     role: "admin",
+    emailVerified: true,
     company: "Startup Navigator"
   });
 
@@ -37,6 +38,7 @@ const seed = async () => {
     email: "founder@example.com",
     password: "FounderPass123",
     role: "user",
+    emailVerified: true,
     company: "Acme Labs"
   });
 
